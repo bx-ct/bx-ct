@@ -52,7 +52,6 @@ export const Mensalidades = () => {
   const [editingMensalidade, setEditingMensalidade] = useState<Mensalidade | null>(null);
   const [historyData, setHistoryData] = useState<Mensalidade[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [selectedAlunoId, setSelectedAlunoId] = useState<string>('');
 
   // Carregar alunos para o select
   useEffect(() => {
@@ -121,7 +120,6 @@ export const Mensalidades = () => {
         return;
       }
 
-      // Validação: não enviar formaPagamento no cadastro
       const data = {
         alunoId: values.alunoId,
         alunoNome: alunoSelecionado.nome,
@@ -183,8 +181,6 @@ export const Mensalidades = () => {
   const handleViewHistory = async (alunoId: string) => {
     try {
       setHistoryLoading(true);
-      setSelectedAlunoId(alunoId);
-      console.log('Buscando histórico para aluno:', alunoId); // debug
       const data = await listarMensalidadesPorAluno(alunoId);
       setHistoryData(data);
       setHistoryModalOpen(true);
