@@ -15,6 +15,7 @@ import {
   Row,
   Col,
   Card,
+  Grid,
 } from 'antd';
 import {
   PlusOutlined,
@@ -39,6 +40,7 @@ import {
 } from '../services/alunosService';
 
 const { Option } = Select;
+const { useBreakpoint } = Grid;
 
 // ============================================================
 // COMPONENTE PARA CÉLULA "MATRICULADOS" (com hooks válidos)
@@ -73,6 +75,7 @@ const MatriculadosCell = ({ turmaId, limiteVagas }: { turmaId: string; limiteVag
 // COMPONENTE PRINCIPAL
 // ============================================================
 export const Turmas = () => {
+  const screens = useBreakpoint();
   const [turmas, setTurmas] = useState<Turma[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +98,7 @@ export const Turmas = () => {
   const [alunosNaTurma, setAlunosNaTurma] = useState<Aluno[]>([]);
   const [alunosDisponiveis, setAlunosDisponiveis] = useState<Aluno[]>([]);
   const [carregandoGerenciar, setCarregandoGerenciar] = useState(false);
-  const [searchDisponiveis, setSearchDisponiveis] = useState(''); // ← MOVIDO PARA AQUI
+  const [searchDisponiveis, setSearchDisponiveis] = useState('');
 
   // Escutar turmas em tempo real
   useEffect(() => {
@@ -201,7 +204,7 @@ export const Turmas = () => {
     try {
       setCarregandoGerenciar(true);
       setTurmaGerenciar(turma);
-      setSearchDisponiveis(''); // Limpa busca ao abrir
+      setSearchDisponiveis('');
       const [naTurma, disponiveis] = await Promise.all([
         listarAlunosPorTurma(turma.id!),
         listarAlunosDisponiveis(turma.id!),
@@ -279,16 +282,37 @@ export const Turmas = () => {
         </Tag>
       ),
     },
-    { title: 'Turma', dataIndex: 'turma', key: 'turma', render: (val) => val.toUpperCase() },
-    { title: 'Professor', dataIndex: 'professor', key: 'professor' },
+    {
+      title: 'Turma',
+      dataIndex: 'turma',
+      key: 'turma',
+      render: (val) => val.toUpperCase(),
+      // sempre visível
+    },
+    {
+      title: 'Professor',
+      dataIndex: 'professor',
+      key: 'professor',
+    },
     {
       title: 'Dias',
       dataIndex: 'dias',
       key: 'dias',
       render: (dias: string[]) => dias.join(', '),
+      responsive: ['md', 'lg'] as const, // oculta apenas em telas < 768px
     },
-    { title: 'Horário', dataIndex: 'horario', key: 'horario' },
-    { title: 'Limite', dataIndex: 'limiteVagas', key: 'limiteVagas' },
+    {
+      title: 'Horário',
+      dataIndex: 'horario',
+      key: 'horario',
+      responsive: ['sm', 'md', 'lg'] as const, // visível a partir de 576px
+    },
+    {
+      title: 'Limite',
+      dataIndex: 'limiteVagas',
+      key: 'limiteVagas',
+      responsive: ['md', 'lg'] as const,
+    },
     {
       title: 'Matriculados',
       key: 'matriculados',
@@ -299,24 +323,37 @@ export const Turmas = () => {
     {
       title: 'Ações',
       key: 'actions',
-      width: 220,
+      width: screens.xs ? 160 : 200,
       render: (_, record) => (
-        <Space>
+        <Space size="middle" style={{ display: 'flex', flexWrap: screens.xs ? 'wrap' : 'nowrap' }}>
           <Button
             icon={<EyeOutlined />}
             size="small"
             onClick={() => handleVerAlunos(record)}
-            title="Ver alunos desta turma"
+            title="Ver alunos"
+            style={{ padding: '0 4px' }}
           />
           <Button
             icon={<UserAddOutlined />}
             size="small"
             onClick={() => handleGerenciar(record)}
             title="Gerenciar alunos"
+            style={{ padding: '0 4px' }}
           />
-          <Button icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
+          <Button
+            icon={<EditOutlined />}
+            size="small"
+            onClick={() => handleEdit(record)}
+            title="Editar"
+            style={{ padding: '0 4px' }}
+          />
           <Popconfirm title="Excluir esta turma?" onConfirm={() => handleDelete(record.id!)}>
-            <Button icon={<DeleteOutlined />} size="small" danger />
+            <Button
+              icon={<DeleteOutlined />}
+              size="small"
+              danger
+              style={{ padding: '0 4px' }}
+            />
           </Popconfirm>
         </Space>
       ),
@@ -347,8 +384,14 @@ export const Turmas = () => {
         columns={columns}
         dataSource={turmas}
         rowKey="id"
-        pagination={{ pageSize: 10, showSizeChanger: true }}
-        scroll={{ x: 1000 }}
+        pagination={{
+          pageSize: 10,
+          responsive: true,
+          showSizeChanger: false,
+          size: 'small',
+        }}
+        scroll={{ x: 'max-content' }}
+        size="small"
         locale={{ emptyText: 'Nenhuma turma cadastrada.' }}
       />
 
@@ -359,6 +402,8 @@ export const Turmas = () => {
         onCancel={() => setModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item name="modalidade" label="Modalidade" rules={[{ required: true }]}>
@@ -403,6 +448,8 @@ export const Turmas = () => {
         onCancel={() => setEditModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={editForm} layout="vertical" onFinish={handleEditSubmit}>
           <Form.Item name="modalidade" label="Modalidade" rules={[{ required: true }]}>
@@ -446,7 +493,8 @@ export const Turmas = () => {
         open={alunosModalOpen}
         onCancel={() => setAlunosModalOpen(false)}
         footer={null}
-        width={700}
+        width="90%"
+        style={{ maxWidth: 700 }}
       >
         {carregandoAlunos ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '20px 0' }}>
@@ -460,7 +508,7 @@ export const Turmas = () => {
             rowKey="id"
             columns={[
               { title: 'Nome', dataIndex: 'nome' },
-              { title: 'Telefone', dataIndex: 'telefone' },
+              { title: 'Telefone', dataIndex: 'telefone', responsive: ['sm', 'md', 'lg'] as const },
               {
                 title: 'Modalidade',
                 dataIndex: 'modalidade',
@@ -469,6 +517,7 @@ export const Turmas = () => {
                     {val.toUpperCase()}
                   </Tag>
                 ),
+                responsive: ['sm', 'md', 'lg'] as const,
               },
               {
                 title: 'Status',
@@ -478,10 +527,12 @@ export const Turmas = () => {
                     {val.toUpperCase()}
                   </Tag>
                 ),
+                responsive: ['sm', 'md', 'lg'] as const,
               },
             ]}
             pagination={false}
             size="small"
+            scroll={{ x: 'max-content' }}
           />
         )}
       </Modal>
@@ -494,9 +545,10 @@ export const Turmas = () => {
           setSearchDisponiveis('');
         }}
         footer={null}
-        width={900}
+        width="95%"
+        style={{ maxWidth: 900 }}
         title={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: 40 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingRight: 40 }}>
             <span style={{ fontSize: 16, fontWeight: 600 }}>
               Gerenciar Alunos - {turmaGerenciar?.modalidade} {turmaGerenciar?.turma}
             </span>
@@ -504,7 +556,7 @@ export const Turmas = () => {
               placeholder="Buscar por nome..."
               value={searchDisponiveis}
               onChange={(e) => setSearchDisponiveis(e.target.value)}
-              style={{ width: 250 }}
+              style={{ width: screens.xs ? '100%' : 250, minWidth: 120 }}
               allowClear
             />
           </div>
@@ -515,8 +567,8 @@ export const Turmas = () => {
             <Spin description="Carregando dados..." />
           </div>
         ) : (
-          <Row gutter={16}>
-            <Col span={12}>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} md={12}>
               <Card
                 title={`Alunos na Turma (${alunosNaTurma.length})`}
                 size="small"
@@ -551,10 +603,7 @@ export const Turmas = () => {
                   ))}
                 {alunosNaTurma.filter((a) => {
                   const term = searchDisponiveis.toLowerCase();
-                  return (
-                    a.nome.toLowerCase().includes(term) ||
-                    a.telefone.includes(term)
-                  );
+                  return a.nome.toLowerCase().includes(term);
                 }).length === 0 && (
                   <div style={{ color: '#b0b0b0', textAlign: 'center', padding: '8px 0' }}>
                     {searchDisponiveis ? 'Nenhum aluno encontrado.' : 'Nenhum aluno na turma.'}
@@ -562,7 +611,7 @@ export const Turmas = () => {
                 )}
               </Card>
             </Col>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Card
                 title={`Alunos Disponíveis (${alunosDisponiveis.length})`}
                 size="small"
@@ -571,10 +620,7 @@ export const Turmas = () => {
                 {alunosDisponiveis
                   .filter((aluno) => {
                     const term = searchDisponiveis.toLowerCase();
-                    return (
-                      aluno.nome.toLowerCase().includes(term) ||
-                      aluno.telefone.includes(term)
-                    );
+                    return aluno.nome.toLowerCase().includes(term);
                   })
                   .map((aluno) => (
                     <div
@@ -600,10 +646,7 @@ export const Turmas = () => {
                   ))}
                 {alunosDisponiveis.filter((a) => {
                   const term = searchDisponiveis.toLowerCase();
-                  return (
-                    a.nome.toLowerCase().includes(term) ||
-                    a.telefone.includes(term)
-                  );
+                  return a.nome.toLowerCase().includes(term);
                 }).length === 0 && (
                   <div style={{ color: '#b0b0b0', textAlign: 'center', padding: '8px 0' }}>
                     {searchDisponiveis ? 'Nenhum aluno encontrado.' : 'Nenhum aluno disponível.'}

@@ -76,19 +76,21 @@ export const Financeiro = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <Space wrap>
+      {/* ===== FILTROS ===== */}
+      <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Space wrap style={{ flex: 1, minWidth: 0 }}>
           <DatePicker
             picker="month"
             value={dayjs(mes)}
             onChange={(date: Dayjs | null) => date && setMes(date.format('YYYY-MM'))}
             format="MM/YYYY"
             allowClear={false}
+            style={{ flex: 1, minWidth: 140 }}
           />
           <Select
             value={modalidadeFiltro}
             onChange={setModalidadeFiltro}
-            style={{ width: 150 }}
+            style={{ flex: 1, minWidth: 130 }}
             placeholder="Modalidade"
             allowClear
           >
@@ -100,19 +102,20 @@ export const Financeiro = () => {
           <Select
             value={statusFiltro}
             onChange={setStatusFiltro}
-            style={{ width: 150 }}
+            style={{ flex: 1, minWidth: 130 }}
             placeholder="Status PGTO"
             allowClear
           >
             <Option value="pagos">Pagos</Option>
             <Option value="nao-pagos">Não pagos</Option>
           </Select>
-          <Button icon={<ReloadOutlined />} onClick={carregarDados}>
+          <Button icon={<ReloadOutlined />} onClick={carregarDados} style={{ flexShrink: 0 }}>
             Recarregar
           </Button>
         </Space>
       </div>
 
+      {/* ===== CARDS PRINCIPAIS ===== */}
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} lg={6}>
           <Card>
@@ -136,9 +139,10 @@ export const Financeiro = () => {
         </Col>
       </Row>
 
+      {/* ===== TABELAS INTERNAS ===== */}
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} md={12}>
-          <Card title="Receitas por Modalidade">
+          <Card title="Receitas por Modalidade" size="small">
             {modalidades.length === 0 ? (
               <p style={{ color: '#b0b0b0' }}>Nenhuma receita registrada.</p>
             ) : (
@@ -151,12 +155,13 @@ export const Financeiro = () => {
                 ]}
                 pagination={false}
                 size="small"
+                scroll={{ x: 'max-content' }}
               />
             )}
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card title="Lista de Inadimplentes">
+          <Card title="Lista de Inadimplentes" size="small">
             {inadimplentes.length === 0 ? (
               <p style={{ color: '#b0b0b0' }}>Nenhum inadimplente no mês.</p>
             ) : (
@@ -169,19 +174,22 @@ export const Financeiro = () => {
                 ]}
                 pagination={false}
                 size="small"
+                scroll={{ x: 'max-content' }}
               />
             )}
           </Card>
         </Col>
       </Row>
 
-      <Card title="Histórico Mensal" style={{ marginTop: 16 }}>
+      {/* ===== HISTÓRICO MENSAL ===== */}
+      <Card title="Histórico Mensal" style={{ marginTop: 16 }} size="small">
         <Table
           dataSource={historico}
           rowKey="mes"
           columns={columnsHistorico}
           pagination={false}
-          size="middle"
+          size="small"
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>

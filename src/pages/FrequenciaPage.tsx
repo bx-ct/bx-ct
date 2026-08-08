@@ -14,6 +14,7 @@ import {
   Row,
   Col,
   Typography,
+  Grid,
 } from 'antd';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -30,8 +31,10 @@ import type { Turma, Aluno, Frequencia } from '../types';
 
 const { Option } = Select;
 const { Text } = Typography;
+const { useBreakpoint } = Grid;
 
 export const FrequenciaPage = () => {
+  const screens = useBreakpoint();
   const [turmas, setTurmas] = useState<Turma[]>([]);
   const [selectedTurma, setSelectedTurma] = useState<string>('');
   const [selectedData, setSelectedData] = useState<Dayjs>(dayjs());
@@ -103,7 +106,6 @@ export const FrequenciaPage = () => {
     if (!aluno) return;
 
     if (existing) {
-      // Atualiza existente
       const updated = frequencias.map((f) => {
         if (f.id === existing.id) {
           return { ...f, presenca: checked };
@@ -112,7 +114,6 @@ export const FrequenciaPage = () => {
       });
       setFrequencias(updated);
     } else {
-      // Cria novo registro local
       const newFreq: Frequencia = {
         id: 'temp-' + Date.now(),
         data: selectedData.format('YYYY-MM-DD'),
@@ -134,7 +135,6 @@ export const FrequenciaPage = () => {
 
       for (const freq of frequencias) {
         if (freq.id?.startsWith('temp-')) {
-          // É um novo registro
           await criarFrequencia({
             data: dataStr,
             alunoId: freq.alunoId,
@@ -144,7 +144,6 @@ export const FrequenciaPage = () => {
             presenca: freq.presenca,
           });
         } else {
-          // Atualiza existente
           await atualizarFrequencia(freq.id!, {
             presenca: freq.presenca,
           });
@@ -152,7 +151,6 @@ export const FrequenciaPage = () => {
       }
 
       message.success('Frequência salva com sucesso!');
-      // Recarregar alunos para garantir consistência
       await carregarAlunos();
     } catch (error: any) {
       message.error('Erro ao salvar frequência: ' + error.message);
@@ -165,7 +163,6 @@ export const FrequenciaPage = () => {
   const handleRefresh = () => {
     carregarAlunos();
     const dataStr = selectedData.format('YYYY-MM-DD');
-    // Força recarga das frequências
     listarFrequenciasPorDataTurma(dataStr, selectedTurma).then((freqs) => {
       setFrequencias(freqs);
     });
@@ -183,14 +180,14 @@ export const FrequenciaPage = () => {
     <div>
       <Card>
         <Row gutter={[16, 16]} align="middle">
-          <Col flex="auto">
-            <Space size="large" wrap>
-              <div>
+          <Col xs={24} md={18} lg={20}>
+            <Space wrap style={{ width: '100%' }} size="middle">
+              <div style={{ flex: 1, minWidth: 160 }}>
                 <Text strong>Turma:</Text>
                 <Select
                   value={selectedTurma}
                   onChange={setSelectedTurma}
-                  style={{ width: 280, marginLeft: 8 }} 
+                  style={{ width: '100%', marginTop: 4 }}
                   placeholder="Selecione a turma"
                 >
                   {turmas.map((t) => (
@@ -200,22 +197,22 @@ export const FrequenciaPage = () => {
                   ))}
                 </Select>
               </div>
-              <div>
+              <div style={{ flex: 1, minWidth: 140 }}>
                 <Text strong>Data:</Text>
                 <DatePicker
                   value={selectedData}
                   onChange={(date) => date && setSelectedData(date)}
-                  style={{ marginLeft: 8 }}
+                  style={{ width: '100%', marginTop: 4 }}
                   format="DD/MM/YYYY"
                 />
               </div>
-              <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
+              <Button icon={<ReloadOutlined />} onClick={handleRefresh} style={{ marginTop: 4 }}>
                 Recarregar
               </Button>
             </Space>
           </Col>
-          <Col>
-            <Space>
+          <Col xs={24} md={6} lg={4}>
+            <Space wrap style={{ width: '100%', justifyContent: screens.xs ? 'flex-start' : 'flex-end' }}>
               <Tag color={todosRegistrados ? 'green' : 'orange'}>
                 {todosRegistrados ? 'Todos registrados' : 'Pendente'}
               </Tag>
@@ -248,6 +245,8 @@ export const FrequenciaPage = () => {
               dataSource={alunos}
               rowKey="id"
               pagination={false}
+              scroll={{ x: 'max-content' }}
+              size="small"
               columns={[
                 {
                   title: '#',
@@ -260,6 +259,7 @@ export const FrequenciaPage = () => {
                   title: 'Nome',
                   dataIndex: 'nome',
                   key: 'nome',
+                  // sempre visível
                 },
                 {
                   title: 'Modalidade',
@@ -270,6 +270,7 @@ export const FrequenciaPage = () => {
                       {val.toUpperCase()}
                     </Tag>
                   ),
+                  responsive: ['sm', 'md', 'lg'] as const,
                 },
                 {
                   title: 'Status',
@@ -280,6 +281,7 @@ export const FrequenciaPage = () => {
                       {val.toUpperCase()}
                     </Tag>
                   ),
+                  responsive: ['md', 'lg'] as const,
                 },
                 {
                   title: 'Presença',
@@ -313,6 +315,7 @@ export const FrequenciaPage = () => {
                       </Tag>
                     );
                   },
+                  responsive: ['sm', 'md', 'lg'] as const,
                 },
               ]}
             />
@@ -322,7 +325,9 @@ export const FrequenciaPage = () => {
                 icon={<SaveOutlined />}
                 onClick={handleSave}
                 loading={saving}
-                size="large"
+                size={screens.xs ? 'middle' : 'large'}
+                block={screens.xs}
+                style={screens.xs ? { width: '100%' } : { width: 'auto' }}
               >
                 Salvar Frequência
               </Button>

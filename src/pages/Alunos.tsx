@@ -43,7 +43,6 @@ export const Alunos = () => {
     search?: string;
   }>({});
 
-  // 🔥 CARREGAR TURMAS para o select
   useEffect(() => {
     const carregarTurmas = async () => {
       try {
@@ -56,7 +55,6 @@ export const Alunos = () => {
     carregarTurmas();
   }, []);
 
-  // 🔥 LISTENING EM TEMPO REAL
   useEffect(() => {
     setLoading(true);
     const unsubscribe = ouvirAlunos((data) => {
@@ -66,7 +64,6 @@ export const Alunos = () => {
     return () => unsubscribe();
   }, []);
 
-  // FILTROS (client-side)
   const alunosFiltrados = alunos.filter((aluno) => {
     let match = true;
     if (filtros.modalidade && aluno.modalidade !== filtros.modalidade) match = false;
@@ -84,7 +81,7 @@ export const Alunos = () => {
       setEditingAluno(aluno);
       form.setFieldsValue({
         ...aluno,
-        turmas: aluno.turmas || [], // Garante que seja um array
+        turmas: aluno.turmas || [],
       });
     } else {
       setEditingAluno(null);
@@ -95,12 +92,11 @@ export const Alunos = () => {
 
   const handleSubmit = async (values: any) => {
     try {
-      // Converte o valor para número
       const data = {
         ...values,
         valor: Number(values.valor),
         vencimento: Number(values.vencimento),
-        turmas: values.turmas || [], // Array de IDs
+        turmas: values.turmas || [],
       };
       if (editingAluno) {
         await atualizarAluno(editingAluno.id!, data);
@@ -124,7 +120,6 @@ export const Alunos = () => {
     }
   };
 
-  // Função para obter o nome da turma a partir do ID
   const getNomeTurma = (turmaId: string): string => {
     const turma = turmas.find((t) => t.id === turmaId);
     if (!turma) return turmaId;
@@ -197,19 +192,20 @@ export const Alunos = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <Space wrap>
+      <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* Filtros - em telas pequenas, empilha verticalmente */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <Input
             placeholder="Buscar por nome..."
             prefix={<SearchOutlined />}
             value={filtros.search}
             onChange={(e) => setFiltros({ ...filtros, search: e.target.value })}
-            style={{ width: 200 }}
+            style={{ flex: 1, minWidth: 120 }}
           />
           <Select
             placeholder="Modalidade"
             allowClear
-            style={{ width: 150 }}
+            style={{ flex: 1, minWidth: 120 }}
             onChange={(value) => setFiltros({ ...filtros, modalidade: value })}
           >
             <Option value="jiu-jitsu">Jiu‑Jitsu</Option>
@@ -220,7 +216,7 @@ export const Alunos = () => {
           <Select
             placeholder="Turma"
             allowClear
-            style={{ width: 180 }}
+            style={{ flex: 1, minWidth: 120 }}
             onChange={(value) => setFiltros({ ...filtros, turma: value })}
           >
             {turmas.map((turma) => (
@@ -232,17 +228,26 @@ export const Alunos = () => {
           <Select
             placeholder="Status"
             allowClear
-            style={{ width: 150 }}
+            style={{ flex: 1, minWidth: 120 }}
             onChange={(value) => setFiltros({ ...filtros, status: value })}
           >
             <Option value="ativo">Ativo</Option>
             <Option value="inativo">Inativo</Option>
             <Option value="suspenso">Suspenso</Option>
           </Select>
-        </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Novo Aluno
-        </Button>
+        </div>
+
+        {/* Botão Novo Aluno - ocupa largura total em mobile */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => handleOpenModal()}
+            style={{ width: '100%', maxWidth: 200 }}
+          >
+            Novo Aluno
+          </Button>
+        </div>
       </div>
 
       <Table
@@ -250,8 +255,14 @@ export const Alunos = () => {
         dataSource={alunosFiltrados}
         rowKey="id"
         loading={loading}
-        scroll={{ x: 1300 }}
-        pagination={{ pageSize: 10 }}
+        scroll={{ x: 'max-content' }}
+        pagination={{
+          pageSize: 10,
+          responsive: true,
+          showSizeChanger: false,
+          size: 'small',
+        }}
+        size="small"
       />
 
       <Modal
@@ -259,7 +270,8 @@ export const Alunos = () => {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         footer={null}
-        width={700}
+        width="90%"
+        style={{ maxWidth: 700, top: 20 }}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item name="nome" label="Nome" rules={[{ required: true }]}>

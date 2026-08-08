@@ -61,8 +61,7 @@ export const Despesas = () => {
     return () => unsubscribe();
   }, []);
 
-  // Filtro client-side (ou podemos chamar o serviço com filtros)
-  // Para simplificar, vamos filtrar localmente, mas o serviço com filtros existe.
+  // Filtro client-side
   const despesasFiltradas = despesas.filter((d) => {
     let match = true;
     if (filtros.categoria && d.categoria !== filtros.categoria) match = false;
@@ -151,12 +150,14 @@ export const Despesas = () => {
       key: 'data',
       render: (val) => dayjs(val).format('DD/MM/YYYY'),
       sorter: (a, b) => dayjs(a.data).unix() - dayjs(b.data).unix(),
+      responsive: ['sm', 'md', 'lg'] as const,
     },
     {
       title: 'Descrição',
       dataIndex: 'descricao',
       key: 'descricao',
       sorter: (a, b) => a.descricao.localeCompare(b.descricao),
+      // sempre visível
     },
     {
       title: 'Categoria',
@@ -174,6 +175,7 @@ export const Despesas = () => {
           {val.toUpperCase()}
         </Tag>
       ),
+      responsive: ['sm', 'md', 'lg'] as const,
     },
     {
       title: 'Valor',
@@ -181,13 +183,14 @@ export const Despesas = () => {
       key: 'valor',
       render: (val) => `R$ ${Number(val).toFixed(2)}`,
       sorter: (a, b) => a.valor - b.valor,
+      responsive: ['md', 'lg'] as const,
     },
     {
       title: 'Ações',
       key: 'actions',
       width: 120,
       render: (_, record) => (
-        <Space>
+        <Space size="middle" wrap>
           <Button icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
           <Popconfirm title="Excluir esta despesa?" onConfirm={() => handleDelete(record.id!)}>
             <Button icon={<DeleteOutlined />} size="small" danger />
@@ -211,12 +214,12 @@ export const Despesas = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <Space wrap>
+      <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Space wrap style={{ flex: 1, minWidth: 0 }}>
           <Select
             placeholder="Categoria"
             allowClear
-            style={{ width: 150 }}
+            style={{ flex: 1, minWidth: 130 }}
             onChange={(value) => setFiltros({ ...filtros, categoria: value })}
           >
             <Option value="aluguel">Aluguel</Option>
@@ -231,12 +234,13 @@ export const Despesas = () => {
             onChange={handleRangeChange}
             placeholder={['Data Inicial', 'Data Final']}
             format="DD/MM/YYYY"
+            style={{ flex: 1, minWidth: 200 }}
           />
-          <Button icon={<ReloadOutlined />} onClick={() => setFiltros({})}>
+          <Button icon={<ReloadOutlined />} onClick={() => setFiltros({})} style={{ flexShrink: 0 }}>
             Limpar Filtros
           </Button>
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleOpenModal}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleOpenModal} style={{ flexShrink: 0 }}>
           Nova Despesa
         </Button>
       </div>
@@ -245,8 +249,14 @@ export const Despesas = () => {
         columns={columns}
         dataSource={despesasFiltradas}
         rowKey="id"
-        pagination={{ pageSize: 10, showSizeChanger: true }}
-        scroll={{ x: 800 }}
+        pagination={{
+          pageSize: 10,
+          responsive: true,
+          showSizeChanger: false,
+          size: 'small',
+        }}
+        scroll={{ x: 'max-content' }}
+        size="small"
         locale={{ emptyText: 'Nenhuma despesa cadastrada.' }}
       />
 
@@ -257,6 +267,8 @@ export const Despesas = () => {
         onCancel={() => setModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item name="data" label="Data" rules={[{ required: true }]}>
@@ -294,6 +306,8 @@ export const Despesas = () => {
         onCancel={() => setEditModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={editForm} layout="vertical" onFinish={handleEditSubmit}>
           <Form.Item name="data" label="Data" rules={[{ required: true }]}>

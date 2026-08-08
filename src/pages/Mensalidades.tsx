@@ -14,6 +14,7 @@ import {
   Spin,
   Alert,
   Switch,
+  Grid,
 } from 'antd';
 import {
   CheckOutlined,
@@ -36,6 +37,7 @@ import { listarAlunos } from '../services/alunosService';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
+const { useBreakpoint } = Grid;
 
 export const Mensalidades = () => {
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
@@ -52,6 +54,8 @@ export const Mensalidades = () => {
   const [editingMensalidade, setEditingMensalidade] = useState<Mensalidade | null>(null);
   const [historyData, setHistoryData] = useState<Mensalidade[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+
+  const screens = useBreakpoint();
 
   // Carregar alunos para o select
   useEffect(() => {
@@ -193,14 +197,26 @@ export const Mensalidades = () => {
   };
 
   const columns: ColumnsType<Mensalidade> = [
-    { title: 'Aluno', dataIndex: 'alunoNome', key: 'alunoNome', sorter: (a, b) => a.alunoNome.localeCompare(b.alunoNome) },
-    { title: 'Modalidade', dataIndex: 'modalidade', key: 'modalidade' },
+    {
+      title: 'Aluno',
+      dataIndex: 'alunoNome',
+      key: 'alunoNome',
+      sorter: (a, b) => a.alunoNome.localeCompare(b.alunoNome),
+      // SEM responsive – sempre visível
+    },
+    {
+      title: 'Modalidade',
+      dataIndex: 'modalidade',
+      key: 'modalidade',
+      // SEM responsive – sempre visível (importante)
+    },
     {
       title: 'Valor',
       dataIndex: 'valor',
       key: 'valor',
       render: (val) => `R$ ${Number(val).toFixed(2)}`,
       sorter: (a, b) => a.valor - b.valor,
+      responsive: ['md', 'lg'] as const, // oculta em telas < 768px
     },
     {
       title: 'Vencimento',
@@ -208,51 +224,68 @@ export const Mensalidades = () => {
       key: 'vencimento',
       render: (val) => dayjs(val).format('DD/MM/YYYY'),
       sorter: (a, b) => dayjs(a.vencimento).unix() - dayjs(b.vencimento).unix(),
+      responsive: ['sm', 'md', 'lg'] as const, // visível a partir de 576px
     },
     {
       title: 'Pago?',
       dataIndex: 'pago',
       key: 'pago',
       render: (val) => <Tag color={val ? 'green' : 'red'}>{val ? 'Sim' : 'Não'}</Tag>,
+      responsive: ['sm', 'md', 'lg'] as const,
     },
     {
       title: 'Data Pag.',
       dataIndex: 'dataPagamento',
       key: 'dataPagamento',
       render: (val) => (val ? dayjs(val).format('DD/MM/YYYY') : '-'),
+      responsive: ['lg'] as const,
     },
-    { title: 'Forma', dataIndex: 'formaPagamento', key: 'formaPagamento', render: (val) => val || '-' },
-    { title: 'Obs', dataIndex: 'observacao', key: 'observacao', render: (val) => val || '-' },
+    {
+      title: 'Forma',
+      dataIndex: 'formaPagamento',
+      key: 'formaPagamento',
+      render: (val) => val || '-',
+      responsive: ['lg'] as const,
+    },
+    {
+      title: 'Obs',
+      dataIndex: 'observacao',
+      key: 'observacao',
+      render: (val) => val || '-',
+      responsive: ['lg'] as const,
+    },
     {
       title: 'Ações',
       key: 'actions',
-      width: 220,
+      width: screens.xs ? 160 : 220,
       render: (_, record) => (
-        <Space>
+        <Space size="middle" wrap>
           <Button
             type="text"
             icon={<EyeOutlined />}
             onClick={() => handleViewHistory(record.alunoId)}
             title="Ver histórico do aluno"
+            size={screens.xs ? 'small' : 'middle'}
           />
           <Button
             type="text"
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
             title="Editar mensalidade"
+            size={screens.xs ? 'small' : 'middle'}
           />
           {!record.pago && (
             <Button
               type="primary"
-              size="small"
+              size={screens.xs ? 'small' : 'middle'}
               icon={<CheckOutlined />}
               onClick={() => handlePagar(record.id!)}
             >
-              Pagar
+              {screens.xs ? '' : 'Pagar'}
             </Button>
           )}
           <Popconfirm title="Excluir esta mensalidade?" onConfirm={() => handleDelete(record.id!)}>
-            <Button type="primary" danger size="small" icon={<DeleteOutlined />} />
+            <Button type="primary" danger size={screens.xs ? 'small' : 'middle'} icon={<DeleteOutlined />} />
           </Popconfirm>
         </Space>
       ),
@@ -273,13 +306,13 @@ export const Mensalidades = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <Space>
+      <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Space wrap style={{ flex: 1, minWidth: 0 }}>
           <DatePicker
             picker="month"
             value={dayjs(mesFiltro)}
             onChange={(date) => setMesFiltro(date ? date.format('YYYY-MM') : dayjs().format('YYYY-MM'))}
-            style={{ width: 180 }}
+            style={{ flex: 1, minWidth: 140 }}
             suffixIcon={<CalendarOutlined />}
             format="MM/YYYY"
             allowClear={false}
@@ -288,7 +321,7 @@ export const Mensalidades = () => {
             Mês Atual
           </Button>
         </Space>
-        <Button type="primary" icon={<DollarOutlined />} onClick={handleOpenModal}>
+        <Button type="primary" icon={<DollarOutlined />} onClick={handleOpenModal} style={{ flexShrink: 0 }}>
           Nova Mensalidade
         </Button>
       </div>
@@ -297,8 +330,14 @@ export const Mensalidades = () => {
         columns={columns}
         dataSource={mensalidades}
         rowKey="id"
-        pagination={{ pageSize: 10, showSizeChanger: true }}
-        scroll={{ x: 1100 }}
+        pagination={{
+          pageSize: 10,
+          responsive: true,
+          showSizeChanger: false,
+          size: 'small',
+        }}
+        scroll={{ x: 'max-content' }}
+        size="small"
         locale={{ emptyText: 'Nenhuma mensalidade encontrada para este mês.' }}
       />
 
@@ -309,6 +348,8 @@ export const Mensalidades = () => {
         onCancel={() => setModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item name="alunoId" label="Aluno" rules={[{ required: true }]}>
@@ -351,6 +392,8 @@ export const Mensalidades = () => {
         onCancel={() => setEditModalOpen(false)}
         footer={null}
         confirmLoading={submitting}
+        width="90%"
+        style={{ maxWidth: 500 }}
       >
         <Form form={editForm} layout="vertical" onFinish={handleEditSubmit}>
           <Form.Item name="valor" label="Valor (R$)" rules={[{ required: true }]}>
@@ -401,7 +444,8 @@ export const Mensalidades = () => {
         open={historyModalOpen}
         onCancel={() => setHistoryModalOpen(false)}
         footer={null}
-        width={800}
+        width="95%"
+        style={{ maxWidth: 900 }}
       >
         {historyLoading ? (
           <Spin tip="Carregando histórico..." />
@@ -442,6 +486,7 @@ export const Mensalidades = () => {
             ]}
             pagination={false}
             size="small"
+            scroll={{ x: 'max-content' }}
           />
         )}
       </Modal>
